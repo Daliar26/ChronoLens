@@ -77,6 +77,8 @@ class ComparisonViewModel @Inject constructor(
 
         viewModelScope.launch {
             val res = pointTracker.trackPoint(p1, p2, pt1, _uiState.value.useNeuralTracking)
+            val engineName = if (res.usedNeuralModel) "ONNX" else "AKAZE"
+            val pct = (res.confidence * 100).toInt()
             _uiState.update {
                 it.copy(
                     isTrackingPoint = false,
@@ -86,7 +88,7 @@ class ComparisonViewModel @Inject constructor(
                     trackingMessage = when {
                         res.lowTextureWarning -> "Выберите точку с четкими контурами"
                         res.projectedPoint == null -> "Точка не найдена — поправьте маркер вручную"
-                        else -> "Совпадение (${(res.confidence * 100).toInt()}\%,${if (res.usedNeuralModel) "ONNX" else "AKAZE"})"
+                        else -> "Совпадение: $pct% ($engineName)"
                     }
                 )
             }
